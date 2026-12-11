@@ -1,0 +1,20 @@
+# Web server
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+
+# Deep learning
+torch>=2.1
+torchvision>=0.16
+transformers>=4.40
+safetensors>=0.4
+
+# Audio
+librosa>=0.10
+soundfile>=0.12
+silero-vad>=5.1
+
+# Image / video
+opencv-python-headless>=4.8
+pillow>=10.0
+numpy>=1.24

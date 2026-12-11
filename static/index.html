@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deepfake Detector</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <h1>Deepfake Detector</h1>
+      <div class="status" id="status">
+        <span class="pill" id="pill-image">Image model: checking…</span>
+        <span class="pill" id="pill-audio">Audio model: checking…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="image" role="tab">Image</button>
+      <button class="tab" data-tab="video" role="tab">Video</button>
+      <button class="tab" data-tab="audio" role="tab">Audio</button>
+    </nav>
+
+    <!-- IMAGE -->
+    <section class="panel active" id="panel-image">
+      <p class="hint">Upload a face photo. The model says whether it looks <b>real</b> or <b>AI-generated</b>.</p>
+      <label class="drop" id="drop-image">
+        <input type="file" id="file-image" accept="image/*" hidden>
+        <div class="drop-text"><strong>Click to choose</strong> or drag an image here<br><small>JPG, PNG, WEBP, BMP</small></div>
+        <img id="preview-image" class="preview" alt="" hidden>
+      </label>
+      <div class="options">
+        <label class="check"><input type="checkbox" id="crop-image"> Crop to the detected face first
+          <small>(leave off if your photo is already a tight face crop)</small></label>
+      </div>
+      <button class="go" id="go-image" disabled>Analyse image</button>
+      <div class="result" id="result-image" hidden></div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="panel" id="panel-video">
+      <p class="hint">Upload a video. Frames are sampled evenly across it and each one goes through the image model; the scores are then combined.</p>
+      <label class="drop" id="drop-video">
+        <input type="file" id="file-video" accept="video/*" hidden>
+        <div class="drop-text"><strong>Click to choose</strong> or drag a video here<br><small>MP4, MOV, AVI, MKV, WEBM</small></div>
+        <video id="preview-video" class="preview" controls muted hidden></video>
+      </label>
+      <div class="options">
+        <label class="inline">Frames to sample
+          <input type="number" id="frames-video" min="1" max="64" value="16">
+        </label>
+        <label class="check"><input type="checkbox" id="crop-video" checked> Crop to the detected face in each frame
+          <small>(recommended for normal videos; falls back to the full frame if no face is found)</small></label>
+      </div>
+      <button class="go" id="go-video" disabled>Analyse video</button>
+      <div class="result" id="result-video" hidden></div>
+    </section>
+
+    <!-- AUDIO -->
+    <section class="panel" id="panel-audio">
+      <p class="hint">Upload speech audio. The model says whether the voice is <b>real</b> or <b>AI-cloned</b>. Silence is trimmed automatically; clips with no speech are rejected.</p>
+      <label class="drop" id="drop-audio">
+        <input type="file" id="file-audio" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.opus" hidden>
+        <div class="drop-text"><strong>Click to choose</strong> or drag an audio file here<br><small>WAV, MP3, FLAC, OGG, M4A</small></div>
+        <audio id="preview-audio" class="preview" controls hidden></audio>
+      </label>
+      <button class="go" id="go-audio" disabled>Analyse audio</button>
+      <div class="result" id="result-audio" hidden></div>
+    </section>
+
+    <p class="foot">Results are probabilities from models trained on a limited dataset, not proof. Treat them as one signal among several.</p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
