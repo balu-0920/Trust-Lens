@@ -1,87 +1,139 @@
-# Deepfake Detector (image · video · audio)
+# TruthLens – Image and Video Deepfake Detection
 
-A small web app that runs your two fine-tuned models:
+TruthLens is an AI-powered media analysis project designed to identify potentially manipulated or AI-generated visual content. This repository currently contains the image and video detection components, including face processing, deep learning-based image classification, and video frame analysis.
 
-| Tab   | Model                                   | Input                     | Output                        |
-|-------|-----------------------------------------|---------------------------|-------------------------------|
-| Image | EfficientNet-B4 (`images-finetune.ipynb`) | photo of a face           | real vs AI-generated          |
-| Video | the same image model                    | video, split into frames  | per-frame scores + overall    |
-| Audio | Wav2Vec2 (`audio.ipynb`)                | speech audio file         | real human vs AI-cloned voice |
+## Features
 
-Backend: FastAPI + PyTorch. Frontend: plain HTML/CSS/JS served by the same server (no Node.js needed).
+### 1. Image Deepfake Detection
+- Uses an EfficientNet-B4-based deep learning model for image classification.
+- Processes uploaded images for authenticity analysis.
+- Includes face detection and face-cropping functionality.
+- Generates prediction results based on the trained model.
 
-## 1. Put your models in place
+### 2. Video Deepfake Detection
+- Uses OpenCV to process uploaded video files.
+- Extracts frames from videos for analysis.
+- Analyzes selected frames using the image detection pipeline.
+- Aggregates frame-level predictions to produce a video-level result.
 
+### 3. Backend Integration
+- Built using FastAPI.
+- Provides backend endpoints for image and video analysis.
+- Integrates face processing, image inference, and video processing modules.
+
+### 4. Web Interface
+- Includes a basic frontend built with HTML, CSS, and JavaScript.
+- Provides an interface for interacting with the detection functionality.
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Programming Language | Python |
+| Deep Learning | PyTorch, EfficientNet-B4 |
+| Image Processing | OpenCV |
+| Face Processing | Face detection and cropping |
+| Backend | FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Model Development | Jupyter Notebook |
+
+## Project Structure
+
+```text
+Trust-Lens/
+│
+├── app/
+│   ├── config.py
+│   ├── faces.py
+│   ├── image_model.py
+│   ├── video.py
+│   └── main.py
+│
+├── Notebooks/
+│   └── images/
+│       ├── image-finetune2.ipynb
+│       └── truth.ipynb
+│
+├── static/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+│
+├── requirements.txt
+├── README.md
+└── run.py
 ```
-models/
-├── image/
-│   └── best_finetuned.pt            <- from images-finetune.ipynb
-└── audio/
-    ├── model.safetensors            <- contents of deepfake_voice_model.zip
-    ├── config.json
-    ├── preprocessor_config.json
-    └── inference_config.json
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10 or compatible Python version
+- pip
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/balu-0920/Trust-Lens.git
+cd Trust-Lens
 ```
 
-## 2. Install (Python 3.10, 3.11 or 3.12)
+### 2. Create a Virtual Environment
 
-**Windows (PowerShell / CMD)**
-```
-cd deepfake-detector
+```bash
 python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
 venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-**macOS / Linux**
-```
-cd deepfake-detector
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+### 4. Configure Model Weights
 
-No NVIDIA GPU? Install the smaller CPU build of PyTorch first, then the rest:
-```
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-```
+The trained model checkpoint is not included in this repository. Place the required EfficientNet-B4 checkpoint in the location expected by the model configuration before running inference.
 
-## 3. Run
+### 5. Run the Application
 
-```
+```bash
 python run.py
 ```
-Your browser opens at http://127.0.0.1:8000. In the page header, both model pills should be green ("ready").
-If one is red, hover over it to see why.
 
-## Notes
+Refer to the application configuration and startup output for the backend address.
 
-* **mp3 / m4a / aac audio** may need [ffmpeg](https://ffmpeg.org/download.html) on your PATH. WAV and FLAC work without it.
-* **Video**: 16 frames are sampled evenly by default (change in the UI, or `VIDEO_FRAMES=32`). With "crop to face" on,
-  a face is found in each frame (OpenCV Haar cascade) and only that crop goes to the model.
-* **Audio**: only the first 3 minutes are analysed (`MAX_AUDIO_SECONDS`). Silence is trimmed with Silero VAD exactly like in training.
-* Thresholds: image uses 0.5 (`IMAGE_THRESHOLD`), audio uses `threshold_fake` from `inference_config.json`.
+## Model Development
 
-### Settings (environment variables, all optional)
-`PORT`, `HOST`, `OPEN_BROWSER=0`, `VIDEO_FRAMES`, `MAX_AUDIO_SECONDS`, `MAX_UPLOAD_MB`, `IMAGE_THRESHOLD`,
-`IMAGE_MODEL_DIR`, `AUDIO_MODEL_DIR`.
+The image model development notebooks are available under `Notebooks/images/`.
 
-### API (if you want to call it from code)
-```
-curl -F "file=@face.jpg"  http://127.0.0.1:8000/api/predict/image
-curl -F "file=@clip.mp4" -F "n_frames=16" http://127.0.0.1:8000/api/predict/video
-curl -F "file=@voice.wav" http://127.0.0.1:8000/api/predict/audio
-curl http://127.0.0.1:8000/api/health
-```
-Interactive docs: http://127.0.0.1:8000/docs
+They contain the image-model experimentation and fine-tuning work associated with the visual deepfake detection pipeline.
 
-## Troubleshooting
+## Current Scope
 
-| Problem | Fix |
-|---|---|
-| Pill says "not loaded" | Check the file names/locations in step 1, then restart `python run.py`. |
-| `Architecture mismatch` for the image model | The checkpoint must come from the notebook (EfficientNet-B4 + the custom head). |
-| Port already in use | `PORT=8001 python run.py` (Windows CMD: `set PORT=8001` then `python run.py`). |
-| Audio: "no speech detected" | The clip has no voice (or very little). That is intended behaviour. |
-| Slow video analysis | Normal on CPU. Lower the frame count in the UI. |
+This repository currently focuses on:
+
+- Image-based deepfake detection.
+- Video frame extraction and analysis.
+- Face detection and preprocessing.
+- Backend integration for visual media analysis.
+
+Audio deepfake detection is not included in this current contribution and will be integrated separately.
+
+## Future Improvements
+
+- Integrate audio deepfake detection.
+- Improve multimodal analysis across image, video, and audio.
+- Enhance prediction reporting and explainability.
+- Evaluate model performance on diverse real-world datasets.
+- Improve frontend integration and user experience.
+
+## Disclaimer
+
+TruthLens is an ongoing project. Model predictions should be treated as automated assessments rather than definitive proof that media is authentic or manipulated.
